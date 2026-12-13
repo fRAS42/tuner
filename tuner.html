@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0e4d4a,#082a29);--panel:light-dark(#0a3d3b,#051d1c);--ink:#f4fbf9;--mute:#a9cfc9;--sun:#ffd23f;--ok:#5cf0a8;--off:#ff7a59;--wood:#8a4b25;--wood2:#6b3519}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:980px;margin:0 auto;padding:24px 16px 40px;display:grid;gap:24px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+header p{margin:4px 0 0;color:var(--mute)}
+#go{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--sun);color:#1b1400;font-weight:600;cursor:pointer}
+#go.on{background:transparent;color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
+.hbtn{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:flex;background:var(--panel);border-radius:999px;padding:4px}
+.seg button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#0a3d3b}
+.stage{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}}
+.gauge{background:var(--panel);border-radius:28px;padding:20px 16px 24px;text-align:center}
+.gauge svg{width:100%;height:auto;display:block}
+#needle{transition:transform .12s linear;transform-origin:200px 210px}
+.read{display:flex;justify-content:center;align-items:baseline;gap:14px;margin-top:-6px}
+#note{font:600 clamp(64px,14vw,104px)/1 Fredoka,sans-serif}
+#note sub{font-size:.35em;color:var(--mute);vertical-align:baseline}
+#info{text-align:left;color:var(--mute);font-size:15px}
+#info b{display:block;color:var(--ink);font-size:20px}
+#hint{margin:10px 0 0;font-weight:600;font-size:18px;min-height:27px}
+.gauge.tuned #note,.gauge.tuned #hint{color:var(--ok)}
+</style>
+<main>
+<header>
+  <div>
+    <h1 id="title">Ukulele tuner</h1>
+    <p>Pluck one string. The needle centres and turns green when it's in tune.</p>
+  </div>
+  <div class="hbtn">
+    <div class="seg" id="inst" role="group" aria-label="Instrument">
+      <button type="button" data-k="uke">Ukulele</button>
+      <button type="button" data-k="gtr">Guitar</button>
+    </div>
+    <button id="go" type="button">Start listening</button>
+  </div>
+</header>
+
+<section class="stage">
+  <div class="gauge" id="gauge">
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <path d="M40 210 A160 160 0 0 1 360 210" fill="none" stroke="#ffffff22" stroke-width="22" stroke-linecap="round"/>
+      <path d="M186 51.6 A160 160 0 0 1 214 51.6" fill="none" stroke="var(--ok)" stroke-width="22"/>
+      <g id="ticks"></g>
+      <text x="40" y="236" fill="var(--mute)" font-size="13" text-anchor="middle">−50</text>
+      <text x="200" y="30" fill="var(--mute)" font-size="13" text-anchor="middle">0</text>
+      <text x="360" y="236" fill="var(--mute)" font-size="13" text-anchor="middle">+50</text>
+      <g id="needle"><line x1="200" y1="210" x2="200" y2="62" stroke="var(--sun)" stroke-width="5" stroke-linecap="round"/></g>
+      <circle cx="200" cy="210" r="12" fill="var(--sun)"/>
+    </svg>
+    <div class="read">
+      <div id="note">–</div>
+      <div id="info"><b id="hz">— Hz</b><span id="cents">Waiting for sound</span></div>
+    </div>
+    <p id="hint">Tap Start, then pluck a string</p>
+  </div>
+
+<style>
+.head{display:grid;justify-items:center;gap:14px}
+.stock{position:relative;width:min(300px,100%);aspect-ratio:3/4;background:linear-gradient(160deg,var(--wood),var(--wood2));border-radius:44% 44% 18% 18%/30% 30% 12% 12%;box-shadow:inset 0 -10px 0 #0003}
+.stock::after{content:"";position:absolute;left:50%;bottom:-40px;width:42%;height:52px;transform:translateX(-50%);background:var(--wood2);border-radius:0 0 8px 8px}
+.stock .str{position:absolute;bottom:-40px;width:2px;background:#f1e3c8aa;height:46%}
+.stock.gtr{width:min(280px,100%);aspect-ratio:3/5;border-radius:40% 40% 14% 14%/22% 22% 8% 8%}
+.stock.gtr .str{height:30%}
+.stock.gtr .peg{width:64px;height:64px}
+.stock.gtr .peg b{font-size:22px}
+.peg{position:absolute;width:76px;height:76px;border-radius:50%;border:0;background:#f4ead6;color:#3a1f0d;cursor:pointer;display:grid;place-items:center;line-height:1.05;box-shadow:0 4px 0 #0004;transition:transform .1s}
+.peg b{font:600 26px Fredoka,sans-serif}
+.peg small{font-size:12px}
+.peg:active{transform:scale(.95)}
+.peg.sel{background:var(--sun)}
+.peg.hit{box-shadow:0 0 0 5px var(--ok),0 4px 0 #0004}
+.head p{margin:44px 0 0;color:var(--mute);font-size:14px;text-align:center}
+</style>
+  <div class="head">
+    <div class="stock" id="stock"></div>
+    <p>Tap a peg to hear the note and lock to that string.<br>Tap it again to go back to auto.</p>
+  </div>
+</section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:16px 28px;background:var(--panel);border-radius:20px;padding:18px 20px}
+.ctl label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.ctl select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #ffffff33;background:var(--bg);font-size:16px}
+.ctl .row{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}
+.ctl input[type=range]{width:160px;accent-color:var(--sun)}
+#mode{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #ffffff33;background:var(--bg);cursor:pointer}
+#err{color:var(--off);margin:0}
+</style>
+<section class="ctl">
+  <label>Tuning
+    <select id="tuning"></select>
+  </label>
+  <label>Reference pitch
+    <span class="row"><input id="a4" type="range" min="430" max="450" step="1" value="440"><span id="a4v">A = 440 Hz</span></span>
+  </label>
+  <label>String detection
+    <button id="mode" type="button">Auto</button>
+  </label>
+</section>
+<p id="err" role="alert"></p>
+</main>
+
+<script>
+{
+const INST = {
+  uke: {name:'Ukulele tuner', t:{
+    std:  {name:'Standard GCEA (high G)', s:[['G',4],['C',4],['E',4],['A',4]]},
+    low:  {name:'Low G (GCEA)',            s:[['G',3],['C',4],['E',4],['A',4]]},
+    d:    {name:'D tuning (ADF#B)',        s:[['A',4],['D',4],['F#',4],['B',4]]},
+    bari: {name:'Baritone (DGBE)',         s:[['D',3],['G',3],['B',3],['E',4]]}
+  }},
+  gtr: {name:'Guitar tuner', t:{
+    std:   {name:'Standard (EADGBE)',      s:[['E',2],['A',2],['D',3],['G',3],['B',3],['E',4]]},
+    dropd: {name:'Drop D (DADGBE)',        s:[['D',2],['A',2],['D',3],['G',3],['B',3],['E',4]]},
+    half:  {name:'Half step down (E♭)',    s:[['D#',2],['G#',2],['C#',3],['F#',3],['A#',3],['D#',4]]},
+    dadgad:{name:'DADGAD',                 s:[['D',2],['A',2],['D',3],['G',3],['A',3],['D',4]]},
+    openg: {name:'Open G (DGDGBD)',        s:[['D',2],['G',2],['D',3],['G',3],['B',3],['D',4]]},
+    opend: {name:'Open D (DADF#AD)',       s:[['D',2],['A',2],['D',3],['F#',3],['A',3],['D',4]]}
+  }}
+};
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const $ = id => document.getElementById(id);
+let a4 = 440, inst = 'uke', tun = {uke:'std', gtr:'std'}, locked = -1, ctx, analyser, buf, stream, running = false;
+let hist = [], shown = 0, lastHeard = 0;
+const TUNINGS = () => INST[inst].t;
+
+try {
+  const s = JSON.parse(localStorage.getItem('tuner') || '{}');
+  if (INST[s.i]) inst = s.i;
+  for (const k in INST) if (s.t && INST[k].t[s.t[k]]) tun[k] = s.t[k];
+  if (s.a >= 430 && s.a <= 450) a4 = s.a;
+} catch (e) {}
+const save = () => { try { localStorage.setItem('tuner', JSON.stringify({i:inst, t:tun, a:a4})); } catch (e) {} };
+
+const midiOf = (n, o) => NAMES.indexOf(n) + 12 * (o + 1);
+const freqOf = m => a4 * Math.pow(2, (m - 69) / 12);
+const strings = () => TUNINGS()[tun[inst]].s.map(([n, o]) => ({n, o, f: freqOf(midiOf(n, o))}));
+
+// gauge ticks
+$('ticks').innerHTML = Array.from({length: 21}, (_, i) => {
+  const a = (-90 + i * 9) * Math.PI / 180, big = i % 5 === 0, r1 = big ? 178 : 182, r2 = 192;
+  return `<line x1="${200 + r1 * Math.sin(a)}" y1="${210 - r1 * Math.cos(a)}" x2="${200 + r2 * Math.sin(a)}" y2="${210 - r2 * Math.cos(a)}" stroke="#ffffff66" stroke-width="${big ? 3 : 1.5}"/>`;
+}).join('');
+
+// controls
+function setInst(k) {
+  inst = k; locked = -1; hist = [];
+  $('title').textContent = INST[k].name;
+  document.querySelectorAll('#inst button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('tuning').innerHTML = Object.entries(TUNINGS()).map(([key, t]) => `<option value="${key}">${t.name}</option>`).join('');
+  $('tuning').value = tun[k];
+  drawPegs();
+}
+$('inst').onclick = e => { const b = e.target.closest('button'); if (b) { setInst(b.dataset.k); save(); } };
+$('a4').value = a4; $('a4v').textContent = `A = ${a4} Hz`;
+$('tuning').onchange = e => { tun[inst] = e.target.value; locked = -1; hist = []; save(); drawPegs(); };
+$('a4').oninput = e => { a4 = +e.target.value; $('a4v').textContent = `A = ${a4} Hz`; save(); drawPegs(); };
+$('mode').onclick = () => { locked = -1; drawPegs(); };
+
+// headstock: lower half of strings on the left (nearest the nut at the bottom), upper half on the right
+function drawPegs() {
+  const s = strings(), n = s.length, h = n / 2, gtr = n > 4;
+  $('stock').className = 'stock' + (gtr ? ' gtr' : '');
+  const rows = gtr ? [10, 36, 62] : [18, 52];
+  const pos = i => i < h ? [8, rows[h - 1 - i]] : [gtr ? 68 : 70, rows[i - h]];
+  const strX = s.map((_, i) => 50 + (i - (n - 1) / 2) * (gtr ? 6 : 8));
+  $('stock').innerHTML = strX.map(x => `<span class="str" style="left:${x}%"></span>`).join('') +
+    s.map((st, i) => { const [l, t] = pos(i); return `<button class="peg${locked === i ? ' sel' : ''}" data-i="${i}" style="left:${l}%;top:${t}%" aria-label="${st.n}${st.o}, string ${n - i}">
+      <span><b>${st.n}</b><br><small>${st.f.toFixed(1)}</small></span></button>`; }).join('');
+  $('mode').textContent = locked < 0 ? 'Auto' : `Locked to ${s[locked].n} · tap for auto`;
+}
+$('stock').onclick = e => {
+  const b = e.target.closest('.peg'); if (!b) return;
+  const i = +b.dataset.i;
+  locked = locked === i ? -1 : i;
+  drawPegs();
+  pluck(strings()[i].f);
+};
+setInst(inst);
+
+// reference tone: Karplus-Strong pluck
+function ensureCtx() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+function pluck(f) {
+  try {
+    const c = ensureCtx(), sr = c.sampleRate, len = Math.floor(sr * 2.2), out = c.createBuffer(1, len, sr), d = out.getChannelData(0);
+    const N = Math.round(sr / f), ring = new Float32Array(N);
+    for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
+    let p = 0;
+    for (let i = 0; i < len; i++) { const nx = (p + 1) % N; const v = 0.996 * 0.5 * (ring[p] + ring[nx]); d[i] = ring[p]; ring[p] = v; p = nx; }
+    const src = c.createBufferSource(), g = c.createGain();
+    g.gain.value = 0.35; src.buffer = out; src.connect(g).connect(c.destination); src.start();
+  } catch (e) {}
+}
+
+// pitch detection (YIN)
+function yin(b, sr) {
+  let rms = 0; for (let i = 0; i < b.length; i++) rms += b[i] * b[i];
+  if (Math.sqrt(rms / b.length) < 0.008) return -1;
+  const W = 2048, minT = Math.floor(sr / 1000), maxT = Math.min(Math.floor(sr / 60), W - 1), d = new Float32Array(maxT + 1);
+  for (let t = 1; t <= maxT; t++) { let s = 0; for (let i = 0; i < W; i++) { const x = b[i] - b[i + t]; s += x * x; } d[t] = s; }
+  let sum = 0; d[0] = 1;
+  for (let t = 1; t <= maxT; t++) { sum += d[t]; d[t] = sum ? d[t] * t / sum : 1; }
+  let tau = -1;
+  for (let t = minT; t <= maxT; t++) {
+    if (d[t] < 0.12) { while (t + 1 <= maxT && d[t + 1] < d[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) return -1;
+  const x0 = d[tau - 1], x1 = d[tau], x2 = d[tau + 1] ?? x1, den = x0 + x2 - 2 * x1;
+  const better = den ? tau + (x0 - x2) / (2 * den) : tau;
+  return sr / better;
+}
+
+const cents = (f, ref) => 1200 * Math.log2(f / ref);
+function update(f) {
+  const g = $('gauge');
+  if (f < 0) {
+    if (performance.now() - lastHeard > 1500) {
+      shown *= 0.85; $('needle').style.transform = `rotate(${shown * 1.8}deg)`;
+      g.classList.remove('tuned'); $('hint').textContent = 'Pluck a string';
+      document.querySelectorAll('.peg.hit').forEach(p => p.classList.remove('hit'));
+    }
+    return;
+  }
+  lastHeard = performance.now();
+  hist.push(f); if (hist.length > 7) hist.shift();
+  const fm = [...hist].sort((a, b) => a - b)[hist.length >> 1];
+  const s = strings();
+  let idx = locked;
+  if (idx < 0) { idx = 0; let best = 1e9; s.forEach((st, i) => { const c = Math.abs(cents(fm, st.f)); if (c < best) { best = c; idx = i; } }); }
+  const target = s[idx], c = cents(fm, target.f);
+  shown += (Math.max(-50, Math.min(50, c)) - shown) * 0.35;
+  $('needle').style.transform = `rotate(${shown * 1.8}deg)`;
+  $('note').innerHTML = `${target.n}<sub>${target.o}</sub>`;
+  $('hz').textContent = `${fm.toFixed(1)} Hz`;
+  const m = Math.round(12 * Math.log2(fm / a4) + 69), heard = NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  $('cents').textContent = `${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(0)} cents · hearing ${heard}`;
+  const ok = Math.abs(c) <= 5;
+  g.classList.toggle('tuned', ok);
+  $('hint').textContent = ok ? 'In tune' : Math.abs(c) > 300 ? `Way off: aim for ${target.n}${target.o}` : c < 0 ? 'Too low · tighten (tune up)' : 'Too high · loosen (tune down)';
+  document.querySelectorAll('.peg').forEach(p => p.classList.toggle('hit', +p.dataset.i === idx));
+}
+
+let frame = 0;
+function loop() {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  if (frame++ % 2) return;
+  analyser.getFloatTimeDomainData(buf);
+  update(yin(buf, ctx.sampleRate));
+}
+
+$('go').onclick = async () => {
+  $('err').textContent = '';
+  if (running) {
+    running = false; stream && stream.getTracks().forEach(t => t.stop());
+    $('go').textContent = 'Start listening'; $('go').classList.remove('on'); $('hint').textContent = 'Paused'; return;
+  }
+  try {
+    const c = ensureCtx();
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    const src = c.createMediaStreamSource(stream);
+    analyser = c.createAnalyser(); analyser.fftSize = 4096; buf = new Float32Array(analyser.fftSize);
+    src.connect(analyser);
+    running = true; $('go').textContent = 'Stop'; $('go').classList.add('on'); $('hint').textContent = 'Pluck a string';
+    loop();
+  } catch (e) {
+    $('err').textContent = 'Microphone not available. Allow mic access for this page, or open the file directly in Chrome, Firefox, Edge or Safari. You can still tap the pegs to tune by ear.';
+  }
+};
+}
+</script>
+</body>
+</html>
